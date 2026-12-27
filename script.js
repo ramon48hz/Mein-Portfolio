@@ -237,60 +237,43 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* ==========================================
-   ANIMATIONEN – SCROLL REVEAL
+   ANIMATIONEN – HERO UND SCROLL REVEAL
    ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // Prüfen, ob reduzierte Animationen gewünscht sind
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
+    // Bei reduzierter Bewegung bleiben alle Inhalte unverändert.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Bei reduzierter Bewegung keine Animationen ausführen
-    if (reducedMotion) return;
-
-    // Alle Elemente mit der Klasse .reveal suchen
     const revealElements = document.querySelectorAll(".reveal");
+    const heroElements = document.querySelectorAll(".hero-animate");
 
-    // Keine Elemente vorhanden? Script beenden.
-    if (revealElements.length === 0) return;
-
-    // Prüfen, ob IntersectionObserver unterstützt wird
+    if (!revealElements.length && !heroElements.length) return;
     if (!("IntersectionObserver" in window)) return;
 
-    // Animationsmodus aktivieren
-    document.documentElement.classList.add("js-animations");
-
-    // Observer erstellen
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-
+    // Jedes Element nur einmal animieren.
+    const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-
-            // Nur reagieren, wenn Element sichtbar wird
             if (!entry.isIntersecting) return;
-
-            // Element einblenden
             entry.target.classList.add("is-visible");
-
-            // Element danach nicht mehr beobachten
             observer.unobserve(entry.target);
-
         });
-
     }, {
-
-        // Animation starten, sobald ein Teil sichtbar wird
-        threshold: 0.1,
-
-        // Etwas früher auslösen
-        rootMargin: "0px 0px -40px 0px"
-
+        // Auch sehr hohe Textblöcke auf Smartphones sicher erfassen.
+        threshold: 0,
+        rootMargin: "0px"
     });
 
-    // Alle Elemente beobachten
     revealElements.forEach((element) => {
-        revealObserver.observe(element);
+        observer.observe(element);
+
+        // Inhalte bei Tastaturnavigation sofort sichtbar machen.
+        element.addEventListener("focusin", () => {
+            element.classList.add("is-visible");
+            observer.unobserve(element);
+        });
     });
 
+    // Erst nach erfolgreicher Einrichtung die CSS-Effekte aktivieren.
+    document.documentElement.classList.add("js-animations");
 });
