@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     prevButton.addEventListener("click", () => {
         slider.scrollBy({
             left: -getScrollAmount(),
-            behavior: "smooth"
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
         });
     });
 
@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
     nextButton.addEventListener("click", () => {
         slider.scrollBy({
             left: getScrollAmount(),
-            behavior: "smooth"
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
         });
     });
 
@@ -109,6 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Merken, welches Element vor der Lightbox aktiv war
     let previousFocus = null;
+    let previousOverflow = "";
 
     /* ======================================
        BILD ANZEIGEN
@@ -137,6 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function openLightbox(index) {
 
         previousFocus = document.activeElement;
+        previousOverflow = document.body.style.overflow;
 
         showImage(index);
 
@@ -157,11 +159,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function closeLightbox() {
 
+        // Fokus vor dem Ausblenden aus dem Dialog bewegen.
+        if (previousFocus) previousFocus.focus();
         lightbox.classList.remove("is-open");
         lightbox.setAttribute("aria-hidden", "true");
 
         // Hintergrund wieder scrollbar machen
-        document.body.style.overflow = "";
+        document.body.style.overflow = previousOverflow;
 
         // Bildquelle entfernen
         lightboxImage.removeAttribute("src");
@@ -224,10 +228,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Fokus innerhalb des Dialogs halten.
         if (event.key === "Tab") {
-            const controls = [closeButton, prevButton, nextButton];
+            const controls = Array.from(lightbox.querySelectorAll("button:not([disabled])"));
             const first = controls[0];
             const last = controls[controls.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
+            if (!lightbox.contains(document.activeElement)) {
+                event.preventDefault(); first.focus();
+            } else if (event.shiftKey && document.activeElement === first) {
                 event.preventDefault(); last.focus();
             } else if (!event.shiftKey && document.activeElement === last) {
                 event.preventDefault(); first.focus();
@@ -239,10 +245,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (event.key === "ArrowLeft") {
+            event.preventDefault();
             showImage(currentIndex - 1);
         }
 
         if (event.key === "ArrowRight") {
+            event.preventDefault();
             showImage(currentIndex + 1);
         }
 
@@ -308,6 +316,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let previousOverflow = "";
 
     function closeDialog() {
+        if (previousFocus) previousFocus.focus();
         dialog.classList.remove("is-open");
         dialog.setAttribute("aria-hidden", "true");
         image.removeAttribute("src");

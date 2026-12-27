@@ -22,6 +22,8 @@
 </head>
 
 <body id="start">
+    <!-- Tastatur: Navigation überspringen -->
+    <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
     <!-- ==========================================
          NAVIGATION
@@ -54,7 +56,7 @@
          PROJEKTDETAILSEITE
     =========================================== -->
 
-    <main class="project-detail">
+    <main id="main-content" tabindex="-1" class="project-detail">
 
         <!-- HERO-CONTAINER -->
         <div class="project-detail-container">
@@ -263,7 +265,7 @@
             </button>
 
             <!-- Bildzähler -->
-            <div class="photo-lightbox-counter" id="photo-lightbox-counter"></div>
+            <div class="photo-lightbox-counter" id="photo-lightbox-counter" aria-live="polite" aria-atomic="true"></div>
 
         </div>
 
@@ -280,7 +282,7 @@
 
             <!-- VORHERIGES PROJEKT -->
 
-            <span class="project-detail-nav-button is-disabled">
+            <span class="project-detail-nav-button is-disabled" aria-disabled="true" role="link">
                 ← Vorheriges Projekt
             </span>
 

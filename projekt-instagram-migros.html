@@ -15,6 +15,8 @@
 </head>
 
 <body id="start">
+    <!-- Tastatur: Navigation überspringen -->
+    <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
     <!-- ==========================================
          NAVIGATION
@@ -47,7 +49,7 @@
          PROJEKTDETAILSEITE
     =========================================== -->
 
-    <main class="project-detail">
+    <main id="main-content" tabindex="-1" class="project-detail">
 
         <div class="project-detail-container">
 
@@ -339,7 +341,7 @@
             <!-- Vorheriges Projekt -->
             <!-- Beim ersten Projekt noch deaktiviert -->
 
-            <span class="project-detail-nav-button is-disabled">
+            <span class="project-detail-nav-button is-disabled" aria-disabled="true" role="link">
                 ← Vorheriges Projekt
             </span>
 

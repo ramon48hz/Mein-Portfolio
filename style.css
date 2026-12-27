@@ -4451,3 +4451,45 @@ a {
 @media (max-width: 650px) {
     .contact-container .site-footer { flex-wrap: wrap; }
 }
+
+
+/* ==========================================
+   ABSCHLUSS – TASTATUR UND BARRIEREFREIHEIT
+========================================== */
+
+/* Sprunglink erscheint nur bei Tastaturfokus. */
+.skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 10000;
+    padding: 12px 18px;
+    background: #fff;
+    color: #111;
+    border-radius: 8px;
+    transform: translateY(-200%);
+}
+.skip-link:focus {
+    transform: none;
+}
+
+/* Zweifarbiger Fokusrahmen bleibt auch auf Fotos erkennbar. */
+a:focus-visible,
+button:focus-visible,
+iframe:focus-visible,
+[tabindex="0"]:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px #222;
+}
+
+/* Sprungziel nicht unter der schwebenden Navigation verstecken. */
+#main-content {
+    scroll-margin-top: 90px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html, .project-video-slider {
+        scroll-behavior: auto;
+    }
+}
