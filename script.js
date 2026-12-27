@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const progress = slider.scrollLeft / maxScroll;
+        const progress = Math.max(0, Math.min(1, slider.scrollLeft / maxScroll));
 
         // Fortschrittsbalken beginnt sichtbar
         const percentage = 20 + progress * 80;
@@ -101,6 +101,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const prevButton = document.querySelector("#photo-lightbox-prev");
     const nextButton = document.querySelector("#photo-lightbox-next");
     const counter = document.querySelector("#photo-lightbox-counter");
+
+    if (!galleryItems.length || !lightboxImage || !closeButton || !prevButton || !nextButton || !counter) return;
 
     // Aktuell geöffnetes Bild
     let currentIndex = 0;
@@ -162,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.style.overflow = "";
 
         // Bildquelle entfernen
-        lightboxImage.src = "";
+        lightboxImage.removeAttribute("src");
 
         // Fokus zurücksetzen
         if (previousFocus) {
@@ -220,6 +222,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!lightbox.classList.contains("is-open")) return;
 
+        // Fokus innerhalb des Dialogs halten.
+        if (event.key === "Tab") {
+            const controls = [closeButton, prevButton, nextButton];
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault(); last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault(); first.focus();
+            }
+        }
+
         if (event.key === "Escape") {
             closeLightbox();
         }
@@ -265,6 +279,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     revealElements.forEach((element) => {
+        const rect = element.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < window.innerHeight) return;
         observer.observe(element);
 
         // Inhalte bei Tastaturnavigation sofort sichtbar machen.
@@ -276,4 +292,54 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Erst nach erfolgreicher Einrichtung die CSS-Effekte aktivieren.
     document.documentElement.classList.add("js-animations");
+});
+
+/* ==========================================
+   PRINTDESIGN – LIGHTBOX
+   Öffnen, Schliessen und Fokusverwaltung.
+========================================== */
+document.addEventListener("DOMContentLoaded", () => {
+    const dialog = document.getElementById("print-lightbox");
+    const image = document.getElementById("print-lightbox-image");
+    const close = document.getElementById("print-lightbox-close");
+    if (!dialog || !image || !close) return;
+
+    let previousFocus = null;
+    let previousOverflow = "";
+
+    function closeDialog() {
+        dialog.classList.remove("is-open");
+        dialog.setAttribute("aria-hidden", "true");
+        image.removeAttribute("src");
+        document.body.style.overflow = previousOverflow;
+        if (previousFocus) previousFocus.focus();
+    }
+
+    document.querySelectorAll(".print-gallery-item").forEach((item) => {
+        item.addEventListener("click", () => {
+            const thumbnail = item.querySelector("img");
+            if (!thumbnail) return;
+            previousFocus = item;
+            previousOverflow = document.body.style.overflow;
+            image.src = thumbnail.currentSrc || thumbnail.src;
+            image.alt = thumbnail.alt;
+            dialog.classList.add("is-open");
+            dialog.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+            close.focus();
+        });
+    });
+
+    close.addEventListener("click", closeDialog);
+    dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) closeDialog();
+    });
+    document.addEventListener("keydown", (event) => {
+        if (!dialog.classList.contains("is-open")) return;
+        if (event.key === "Escape") closeDialog();
+        if (event.key === "Tab") {
+            event.preventDefault();
+            close.focus();
+        }
+    });
 });

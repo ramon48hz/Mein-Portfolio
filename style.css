@@ -624,8 +624,6 @@ a {
 
 .contact-section {
     position: relative;
-    min-height: 100vh;
-    min-height: 100svh;
 
     background-image: url("assets/images/contact.jpg");
     background-size: cover;
@@ -654,16 +652,14 @@ a {
     z-index: 2;
 
     max-width: 1440px;
-    min-height: 100vh;
-    min-height: 100svh;
 
     margin: 0 auto;
-    padding: 160px 6% 35px;
+    padding: 125px 6% 35px;
 
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 100px;
+    justify-content: flex-start;
+    gap: 64px;
 }
 
 .contact-content {
@@ -970,6 +966,8 @@ a {
     width: 58px;
     height: 58px;
 
+    flex-shrink: 0;
+
     border: 1px solid rgba(255, 255, 255, 0.8);
     border-radius: 50%;
 
@@ -1157,7 +1155,7 @@ a {
     /* KONTAKT */
 
     .contact-container {
-        padding: 150px 6% 30px;
+        padding: 115px 6% 30px;
     }
 
     .contact-content h2 {
@@ -1450,7 +1448,8 @@ a {
     }
 
     .contact-container {
-        padding: 130px 24px 25px;
+        padding: 100px 24px 25px;
+        gap: 48px;
     }
 
     .contact-content .section-label {
@@ -4080,29 +4079,6 @@ a {
 }
 
 /* ==========================================
-   PROJEKTNAVIGATION – MOBILE REIHENFOLGE
-   ========================================== */
-
-@media (max-width: 650px) {
-
-    /* Vorheriges Projekt – oben links */
-    .project-detail-navigation > a:nth-child(1) {
-        order: 1;
-    }
-
-    /* Nächstes Projekt – oben rechts */
-    .project-detail-navigation > a:nth-child(3) {
-        order: 2;
-    }
-
-    /* Projektübersicht – unten über volle Breite */
-    .project-detail-navigation > a:nth-child(2) {
-        order: 3;
-    }
-
-}
-
-/* ==========================================
    FOTOGRAFIE – PROJEKTGALERIE
    ========================================== */
 
@@ -4356,12 +4332,7 @@ a {
 .js-animations .hero-buttons.hero-animate { animation-delay: 380ms; }
 .js-animations .client-logos.hero-animate { animation-delay: 520ms; }
 
-/* Scroll-Reveal: nur bei aktivem JavaScript ausblenden.
-   translate ist unabhängig von bestehenden transform-Hover-Effekten. */
-.js-animations .reveal:not(.is-visible):not(:focus-within) {
-    opacity: 0;
-    translate: 0 20px;
-}
+/* Inhalte bleiben sichtbar, auch wenn der Observer nicht auslöst. */
 
 .js-animations .reveal.is-visible {
     animation: portfolio-enter 750ms cubic-bezier(0.22, 1, 0.36, 1)
@@ -4399,7 +4370,22 @@ a {
 /* Auf Smartphones keine zusätzlichen Wartezeiten für Kacheln. */
 @media (max-width: 650px) {
     .js-animations .reveal.is-visible {
-        animation-delay: 0ms;
+        animation: none;
+    }
+
+    /* Statische Glasoptik: weniger GPU-Arbeit und Safari-Flackern. */
+    .about-section::before,
+    .about-section::after {
+        animation: none;
+        will-change: auto;
+    }
+
+    .experience-card,
+    .service-card,
+    .skill-card {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(255, 255, 255, 0.32);
     }
 }
 
@@ -4411,8 +4397,7 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
     .js-animations .hero-animate,
-    .js-animations .reveal.is-visible,
-    .js-animations .reveal:not(.is-visible):not(:focus-within) {
+    .js-animations .reveal.is-visible {
         opacity: 1;
         translate: none;
         animation: none;
@@ -4460,4 +4445,9 @@ a {
 .print-gallery > :nth-child(3n+3),
 .migros-films-grid > :nth-child(3n+3) {
     --reveal-delay: 120ms;
+}
+
+/* Kleine Displays: Footer darf umbrechen, statt seitlich überzulaufen. */
+@media (max-width: 650px) {
+    .contact-container .site-footer { flex-wrap: wrap; }
 }
